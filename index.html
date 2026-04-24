@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 9 Geography Interactive Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .transition-all { transition: all 0.3s ease; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .correct-bg { background-color: #dcfce7 !important; border-color: #22c55e !important; }
+        .wrong-bg { background-color: #fee2e2 !important; border-color: #ef4444 !important; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Container -->
+    <div id="app" class="w-full max-w-2xl glass rounded-2xl shadow-2xl p-6 md:p-10 transition-all">
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="space-y-6 text-center">
+            <h1 class="text-3xl font-bold text-blue-900 leading-tight">Grade 9 Geography Quiz<br><span class="text-lg font-medium text-blue-600">Units Six & Seven</span></h1>
+            <p class="text-gray-600 italic">Please enter your details to start the examination.</p>
+            
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700">Full Name</label>
+                    <input type="text" id="student-name" placeholder="Enter your full name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700">ID Number</label>
+                    <input type="text" id="student-id" placeholder="Enter your ID number" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+            </div>
+            
+            <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all transform hover:scale-[1.02]">
+                START QUIZ
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <span id="progress-text" class="text-sm font-bold text-blue-700 px-3 py-1 bg-blue-100 rounded-full">Question 1/100</span>
+                <span id="timer" class="text-sm font-mono font-semibold text-gray-500">Score: <span id="current-score">0</span></span>
+            </div>
+
+            <div class="mb-8">
+                <h2 id="question-text" class="text-xl font-bold text-gray-800 mb-6 leading-relaxed"></h2>
+                <div id="options-container" class="space-y-3">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <!-- Feedback Box -->
+            <div id="feedback-box" class="hidden p-4 rounded-lg border-l-4 mb-6 transition-all">
+                <p id="explanation-en" class="text-sm font-semibold mb-1"></p>
+                <p id="explanation-am" class="text-sm italic text-gray-700"></p>
+            </div>
+
+            <div class="flex gap-3 mt-8">
+                <button id="back-btn" onclick="goBack()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 rounded-xl transition-all disabled:opacity-50">
+                    Back
+                </button>
+                <button id="next-btn" onclick="goNext()" class="flex-[2] bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-all">
+                    Next Question
+                </button>
+                <button id="submit-btn" onclick="showResults()" class="hidden flex-[2] bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition-all">
+                    Submit Final
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center space-y-6">
+            <h2 class="text-3xl font-bold text-gray-800">Quiz Completed!</h2>
+            <div class="py-10 bg-blue-50 rounded-2xl border-2 border-blue-100">
+                <p class="text-5xl font-black text-blue-600" id="final-score">0/100</p>
+                <p class="text-gray-500 mt-2 font-medium">Final Score</p>
+            </div>
+            
+            <div class="text-left space-y-2 p-4 border rounded-xl bg-gray-50">
+                <p><strong>Student:</strong> <span id="res-name"></span></p>
+                <p><strong>ID:</strong> <span id="res-id"></span></p>
+                <p><strong>Grade:</strong> <span id="res-grade"></span>%</p>
+            </div>
+
+            <button onclick="emailResults()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                Send Score to Teacher
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // UNIT SIX
+            { q: "What does the term 'environment' refer to in a geographic context?", a: 1, o: ["Only the wildlife in a region", "Physical surroundings and characteristics of a place", "The study of maps and scales", "Only the human-made buildings"], ex_en: "Environment includes all physical factors of a location.", ex_am: "አካባቢ ማለት የአንድ ቦታ አካላዊ ሁኔታዎች እና መገለጫዎች ማለት ነው።" },
+            { q: "Which of the following is considered part of the 'wider natural world'?", a: 0, o: ["Land, sea, and atmosphere", "Only urban settlements", "Transportation networks", "Industrial zones"], ex_en: "The natural world consists of the lithosphere, hydrosphere, and atmosphere.", ex_am: "ሰፊው የተፈጥሮ ዓለም መሬትን፣ ባህርን እና ከባቢ አየርን ያጠቃልላል።" },
+            { q: "The complex links between human activity and the environment are primarily grouped into which two types?", a: 1, o: ["Farming and mining", "Use of natural resources and production of wastes", "Urbanization and rural migration", "Trade and tourism"], ex_en: "Human interaction involves taking resources and putting back waste.", ex_am: "የሰው ልጅ ከአካባቢው ጋር ያለው ግንኙነት በሀብት አጠቃቀም እና በቆሻሻ አወጋገድ ይገለጻል።" },
+            { q: "When the number of resources in a country is equal to the population's needs, it is called:", a: 2, o: ["Overpopulation", "Underpopulation", "Optimum population", "Population explosion"], ex_en: "Optimum population is the perfect balance between people and resources.", ex_am: "ኦፕቲመም ፖፕሌሽን (Optimum population) የሰዎች ቁጥር እና የተፈጥሮ ሀብት እኩል ሲሆኑ ነው።" },
+            { q: "Which population state is considered the most desirable for a country's economic development?", a: 2, o: ["Underpopulation", "Overpopulation", "Optimum population", "Depopulation"], ex_en: "Optimum population allows for the best living standards.", ex_am: "ለአንድ ሀገር ኢኮኖሚ እድገት በጣም ተመራጭ የሆነው የህዝብ ቁጥር ኦፕቲመም ፖፕሌሽን ነው።" },
+            { q: "Overpopulation occurs when a population exceeds the environment’s:", a: 1, o: ["Birth rate", "Carrying capacity", "Migration limit", "Death rate"], ex_en: "Carrying capacity is the limit an environment can support.", ex_am: "የህዝብ ብዛት ከአካባቢው የመሸከም አቅም (Carrying capacity) በላይ ሲሆን የህዝብ ቁጥር መብዛት ይባላል።" },
+            { q: "A region has 'underpopulation' when it has:", a: 1, o: ["More people than food", "More resources than can be used by the residents", "High rates of pollution", "Exhausted its mineral supplies"], ex_en: "Underpopulation means resources are underutilized.", ex_am: "ከሚኖረው የሰው ቁጥር ይልቅ የተፈጥሮ ሀብቱ ሲበልጥ አንደር ፖፕሌሽን (Underpopulation) ይባላል።" },
+            { q: "What is a major consequence of underpopulation for a country’s economy?", a: 1, o: ["Excessive waste production", "Insufficient workers to exploit resources efficiently", "Rapid deforestation", "Global warming"], ex_en: "Underpopulation leads to a shortage of labor.", ex_am: "የህዝብ ቁጥር ማነስ ዋናው ችግር ሀብትን ለመጠቀም የሚያስችል በቂ የሰው ኃይል አለመኖር ነው።" },
+            { q: "In Ethiopia, which of the following is a direct result of rapid population growth?", a: 2, o: ["Increased forest cover", "Soil enrichment", "Deforestation", "Decreased urbanization"], ex_en: "More people need more land for farming, leading to forest clearing.", ex_am: "በኢትዮጵያ ፈጣን የህዝብ ቁጥር መጨመር ለደን መጨፍጨፍ (Deforestation) ቀጥተኛ ምክንያት ሆኗል።" },
+            { q: "One of the largest global environmental effects of human population growth is:", a: 1, o: ["Desertification", "Global warming", "Ocean cooling", "Tectonic plate movement"], ex_en: "Increased carbon emissions from humans lead to rising global temperatures.", ex_am: "የህዝብ ቁጥር መጨመር ለዓለም አቀፍ ሙቀት መጨመር (Global warming) ትልቁ ምክንያት ነው።" },
+            { q: "Which of the following is a symptom of overpopulation?", a: 1, o: ["High standard of living for all", "Resource depletion and biodiversity loss", "Surplus of clean water", "Under-utilization of labor"], ex_en: "Too many people drain resources quickly.", ex_am: "የህዝብ ቁጥር መብዛት ምልክቱ የተፈጥሮ ሀብት መመናመን እና የብዝሃ ህይወት መጥፋት ነው።" },
+            { q: "The rapid increase in human population puts 'incredible strain' on the:", a: 2, o: ["Atmosphere only", "Urban centers only", "Natural environment", "Deep ocean floor only"], ex_en: "The entire natural ecosystem suffers from population pressure.", ex_am: "ፈጣን የህዝብ ቁጥር መጨመር በተፈጥሮ አካባቢ ላይ ከፍተኛ ጫና ይፈጥራል።" },
+            { q: "What happens during 'population explosion'?", a: 1, o: ["The population remains static", "There is an unexpected and rapid rise in population size", "The death rate exceeds the birth rate", "People move from cities to rural areas"], ex_en: "A population explosion is a sudden, massive increase.", ex_am: "ፖፕሌሽን ኤክስፕሎዥን (Population explosion) ማለት ያልተጠበቀ እና ፈጣን የህዝብ ቁጥር መጨመር ነው።" },
+            { q: "Sustainable development aims to meet the needs of the present without:", a: 1, o: ["Using any natural resources", "Compromising the ability of future generations", "Increasing the population", "Building new infrastructure"], ex_en: "Sustainability focuses on long-term resource preservation.", ex_am: "ዘላቂ ልማት ማለት የወደፊቱን ትውልድ ፍላጎት ሳይነካ የአሁኑን ፍላጎት ማሟላት ነው።" },
+            { q: "Which interaction involves humans adapting to their environment?", a: 1, o: ["Building a dam to stop a river", "Wearing heavy clothes in cold climates", "Clearing a forest for a farm", "Mining gold from the earth"], ex_en: "Adaptation means changing yourself to suit the environment.", ex_am: "በቀዝቃዛ አየር ወቅት ወፍራም ልብሶችን መልበስ የሰው ልጅ ከአካባቢው ጋር የሚያደርገው መላመድ (Adaptation) ነው።" },
+            { q: "Which of the following is a non-renewable resource that is being depleted?", a: 2, o: ["Solar energy", "Wind power", "Fossil fuels", "Rainfall"], ex_en: "Fossil fuels cannot be replaced once used.", ex_am: "ቅሪተ አካል ነዳጅ (Fossil fuels) የማይተካ ወይም ታዳሽ ያልሆነ የተፈጥሮ ሀብት ነው።" },
+            { q: "What is the primary cause of global warming according to scientists?", a: 1, o: ["Volcanic eruptions", "Human-induced population growth and industrial activity", "Changes in the Earth's orbit", "Natural forest fires"], ex_en: "Human industrial activity is the main driver of warming.", ex_am: "ሳይንቲስቶች እንደሚሉት የዓለም ሙቀት መጨመር ዋና ምክንያት የሰው ልጅ እንቅስቃሴ እና የህዝብ ቁጥር መጨመር ነው።" },
+            { q: "The 'carrying capacity' of an area refers to:", a: 1, o: ["The maximum weight a bridge can hold", "The maximum population an environment can support", "The total area of a country", "The number of ships in a port"], ex_en: "It defines the limit of population for sustainable life.", ex_am: "ካሪይንግ ካፓሲቲ (Carrying capacity) ማለት አንድ አካባቢ ሊሸከመው የሚችለው ከፍተኛው የህዝብ ቁጥር ነው።" },
+            { q: "Relative overpopulation is common when:", a: 1, o: ["Resources are physically exhausted", "Resources are available but cannot be accessed efficiently", "The population is too small to work", "There are no natural resources"], ex_en: "Relative overpopulation is about lack of technology/access.", ex_am: "ሀብቱ እያለ ነገር ግን በቴክኖሎጂ እጥረት መጠቀም ካልተቻለ ሬላቲቭ ኦቨር ፖፕሌሽን (Relative overpopulation) ይባላል።" },
+            { q: "Which is a characteristic of optimum population?", a: 1, o: ["High unemployment", "Balanced resource usage", "Extreme poverty", "Resource waste"], ex_en: "Resources and people are in perfect balance.", ex_am: "የኦፕቲመም ፖፕሌሽን መገለጫው የተመጣጠነ የሀብት አጠቃቀም መኖር ነው።" },
+            { q: "High birth rates are a primary reason for:", a: 1, o: ["Underpopulation", "Population growth", "Economic stability", "Species extinction"], ex_en: "Birth rates directly drive population increases.", ex_am: "ከፍተኛ የልደት መጠን ለህዝብ ቁጥር መጨመር ዋነኛው ምክንያት ነው።" },
+            { q: "The loss of diverse life forms in a habitat is known as:", a: 1, o: ["Pollution", "Biodiversity loss", "Reforestation", "Urbanization"], ex_en: "Loss of plant and animal variety is biodiversity loss.", ex_am: "በአንድ አካባቢ የተለያዩ የህይወት አይነቶች መጥፋት የብዝሃ ህይወት መጥፋት (Biodiversity loss) ይባላል።" },
+            { q: "Which human activity contributes most to habitat destruction?", a: 2, o: ["Planting trees", "Conserving water", "Clearing land for agriculture", "Using renewable energy"], ex_en: "Farming expansion is the leading cause of habitat loss.", ex_am: "ለእርሻ ሲባል መሬትን ማጽዳት ለእንስሳት መኖሪያ መጥፋት ትልቁ ምክንያት ነው።" },
+            { q: "In Unit 6, 'optimal' population is linked specifically to:", a: 1, o: ["Industrial growth", "Sustainable development", "High mortality rates", "Absolute poverty"], ex_en: "The right balance supports long-term development.", ex_am: "ኦፕቲማል ፖፕሌሽን ከዘላቂ ልማት (Sustainable development) ጋር የተያያዘ ነው።" },
+            { q: "What is a 'sedentary' lifestyle in a geographic context?", a: 1, o: ["Moving from place to place", "Being fixed in one place, not nomadic", "Living in high-altitude mountains", "Working in a factory"], ex_en: "Sedentary means staying in one location permanentely.", ex_am: "ሰደንተሪ (Sedentary) ማለት በአንድ ቦታ ተረጋግቶ መኖር ወይም ዘላን አለመሆን ማለት ነው።" },
+            { q: "What is the definition of 'spatial' in geography?", a: 1, o: ["Relating to outer space", "Relating to location across a landscape or surface", "Relating to the passage of time", "Relating to the depth of the ocean"], ex_en: "Spatial relates to geographic distribution on Earth.", ex_am: "ስፓሻል (Spatial) ማለት ከቦታ አቀማመጥ እና ስርጭት ጋር የተያያዘ ማለት ነው።" },
+            { q: "Transgression in geology refers to:", a: 1, o: ["The sinking of land", "Sea level rising relative to land", "The movement of tectonic plates", "The erosion of mountains"], ex_en: "It happens when sea water floods the land.", ex_am: "ትራንስግሬሽን (Transgression) ማለት የባህር ወለል ከመሬት አንጻር ከፍ ሲልና መሬትን ሲያጥለቀልቅ ነው።" },
+            { q: "Human interactions with the environment have occurred since:", a: 1, o: ["The industrial revolution", "People first walked the Earth", "The discovery of agriculture", "The invention of the car"], ex_en: "Humans have always interacted with nature to survive.", ex_am: "የሰው ልጅ ከአካባቢው ጋር ያለው ግንኙነት የጀመረው ሰው በምድር ላይ መኖር ከጀመረበት ጊዜ አንስቶ ነው።" },
+            { q: "Which is a 'biotic' component of the environment?", a: 2, o: ["Water", "Wind", "Plants", "Temperature"], ex_en: "Biotic factors are living components.", ex_am: "ባዮቲክ (Biotic) ማለት ሕይወት ያላቸው አካላት ለምሳሌ እፅዋት ማለት ነው።" },
+            { q: "Which of the following is an 'abiotic' factor?", a: 2, o: ["Fungi", "Animals", "Soil", "Bacteria"], ex_en: "Abiotic factors are non-living physical elements.", ex_am: "አባዮቲክ (Abiotic) ማለት ሕይወት የሌላቸው ነገሮች ለምሳሌ አፈር ማለት ነው።" },
+            { q: "The hydrosphere consists of:", a: 1, o: ["All air on Earth", "All water bodies", "All rocks and minerals", "All living organisms"], ex_en: "Hydro relates to water.", ex_am: "ሃይድሮስፌር (Hydrosphere) ማለት በምድር ላይ ያሉ የውሃ አካላትን ሁሉ ያጠቃልላል።" },
+            { q: "The lithosphere is the:", a: 1, o: ["Layer of air surrounding Earth", "Solid layer of rocks", "Zone of all living things", "Water cycle"], ex_en: "Litho relates to the rocky crust.", ex_am: "ሊቶስፌር (Lithosphere) ማለት ጠጣሩ የመሬት ክፍል ወይም ድንጋያማው ክፍል ነው።" },
+            { q: "The biosphere includes:", a: 2, o: ["Only the oceans", "Only the atmosphere", "All living organisms on the Earth's surface", "Only humans"], ex_en: "Bio refers to the zone of life.", ex_am: "ባዮስፌር (Biosphere) ሁሉንም ሕይወት ያላቸውን ነገሮች ያካትታል።" },
+            { q: "The 'anthroposphere' specifically relates to:", a: 1, o: ["The animal kingdom", "The human-modified environment", "The outer core of the Earth", "Deep sea trenches"], ex_en: "Anthro refers to humans and their impact.", ex_am: "አንትሮፖስፌር (Anthroposphere) በሰው ልጅ የተለወጠውን የአካባቢ ክፍል ያሳያል።" },
+            { q: "Rapid population growth in Ethiopia has led to:", a: 0, o: ["Land degradation", "Improved air quality", "Expansion of virgin forests", "Stable wildlife habitats"], ex_en: "Intensive land use leads to loss of soil quality.", ex_am: "በኢትዮጵያ ፈጣን የህዝብ ቁጥር መጨመር ለመሬት መጎሳቆል (Land degradation) ምክንያት ሆኗል።" },
+            { q: "Global warming can lead to:", a: 0, o: ["Rising sea levels", "Colder global temperatures", "Expansion of glaciers", "Increased forest growth"], ex_en: "Melting ice caps cause oceans to rise.", ex_am: "የዓለም ሙቀት መጨመር የባህር ወለል ከፍ እንዲል (Rising sea levels) ያደርጋል።" },
+            { q: "Which is NOT a primary human-environment interaction?", a: 2, o: ["Mining for gold", "Farming on slopes", "Calculating map scales", "Dumping waste in rivers"], ex_en: "Map calculation is an academic skill, not a direct physical interaction.", ex_am: "የካርታ ስኬልን ማስላት ከአካባቢ ጋር የሚደረግ ቀጥተኛ አካላዊ ግንኙነት አይደለም።" },
+            { q: "Vicinal location refers to a location considering:", a: 1, o: ["Tectonic plates", "Neighboring countries", "Distance from the sun", "Deep geological layers"], ex_en: "Vicinal means neighborhood.", ex_am: "ቪሲናል ሎኬሽን (Vicinal location) ማለት ጎረቤት ሀገራትን ያገናዘበ አንጻራዊ መገኛ ነው።" },
+            { q: "The Earth's 'carrying capacity' is:", a: 1, o: ["Infinite", "Dynamic and can change", "Fixed at 1 billion people", "Decreasing every day"], ex_en: "Technology can improve how many people the Earth supports.", ex_am: "የምድር የመሸከም አቅም እንደ ቴክኖሎጂ እድገት ሊለዋወጥ (Dynamic) የሚችል ነው።" },
+            { q: "Sustainable life on Earth is threatened by:", a: 1, o: ["Low population growth", "Unrestrained growth and resource demands", "Reforestation", "Soil conservation"], ex_en: "Endless demand for limited resources causes threats.", ex_am: "ቁጥጥር የሌለው ፍላጎት እና የህዝብ ቁጥር መጨመር በምድር ላይ ላለው ህይወት ስጋት ነው።" },
+            { q: "What happens when a country has 'insufficient workers'?", a: 1, o: ["It is overpopulated", "It is underpopulated", "It has reached its optimum population", "It has no resources"], ex_en: "Underpopulated areas lack manpower.", ex_am: "አንድ ሀገር በቂ የሰው ኃይል ከሌላት አንደር ፖፕሌትድ (Underpopulated) ትባላለች።" },
+            { q: "Human activities like industry produce:", a: 1, o: ["Natural resources", "Wastes", "Ecosystems", "Glaciers"], ex_en: "Factories emit pollutants and waste materials.", ex_am: "እንደ ኢንዱስትሪ ያሉ የሰው ልጅ እንቅስቃሴዎች ቆሻሻዎችን (Wastes) ያመርታሉ።" },
+            { q: "Deforestation for farmland is an example of:", a: 1, o: ["Human adaptation", "Human modification of the environment", "Natural selection", "Environmental protection"], ex_en: "Modifying means changing the physical landscape.", ex_am: "ለእርሻ ሲባል ደንን መመንጠር የሰው ልጅ አካባቢውን የመለወጥ (Modification) ተግባር ነው።" },
+            { q: "High population pressure in the Ethiopian highlands has caused:", a: 0, o: ["Wildlife extinction", "Increased rainfall", "Glacier formation", "Slower urbanization"], ex_en: "As humans expand, wild animals lose their homes.", ex_am: "በኢትዮጵያ ደጋማ ቦታዎች ያለው ከፍተኛ የህዝብ ጫና የዱር እንስሳት እንዲጠፉ ምክንያት ሆኗል።" },
+            { q: "Which of the following is a major environmental problem today?", a: 1, o: ["Too much forest cover", "Global warming", "Lack of human population", "Decreased waste production"], ex_en: "Climate change is a top global concern.", ex_am: "በአሁኑ ጊዜ ዋናው የአካባቢ ችግር የዓለም ሙቀት መጨመር (Global warming) ነው።" },
+            { q: "Optimum population is where resources:", a: 1, o: ["Are unused", "Support a good standard of living", "Are completely exhausted", "Do not exist"], ex_en: "It provides the highest quality of life for everyone.", ex_am: "ኦፕቲመም ፖፕሌሽን ሀብቱ ለህዝቡ የተመጣጠነ ኑሮ እንዲኖር የሚያስችልበት ደረጃ ነው።" },
+            { q: "Resources like energy and minerals are being depleted by:", a: 1, o: ["Underpopulated areas", "Unrestrained fuel use", "Planting trees", "Decreasing birth rates"], ex_en: "High consumption leads to exhaustion of resources.", ex_am: "እንደ ማዕድን ያሉ ሀብቶች ቁጥጥር በሌለው አጠቃቀም ምክንያት እየተመናመኑ ነው።" },
+            { q: "In Ethiopia, deforestation is considered a:", a: 1, o: ["Benefit of growth", "Direct impact of population pressure", "Way to stop erosion", "Natural process"], ex_en: "More people result in more forest clearing.", ex_am: "በኢትዮጵያ የደን መጨፍጨፍ የህዝብ ቁጥር መጨመር ቀጥተኛ ውጤት ተደርጎ ይወሰዳል።" },
+            { q: "'Rift valley' is formed by:", a: 1, o: ["Volcanic eruption", "Sinking land between parallel faults", "River erosion", "Wind deposition"], ex_en: "Faulting creates the classic rift structure.", ex_am: "ሪፍት ቫሊ (Rift valley) የሚፈጠረው በሁለት ስንጥቆች መካከል ያለው መሬት ወደ ታች ሲሰምጥ ነው።" },
+            { q: "Sedimentary rock is composed of:", a: 1, o: ["Magma", "Fragments of older rocks", "Metamorphosed limestone", "Pure gold"], ex_en: "It forms from particles deposited in layers.", ex_am: "ሴዲሜንተሪ ሮክ (Sedimentary rock) ከቀድሞ ድንጋዮች ስብርባሪ የሚፈጠር ነው።" },
+            { q: "A 'settlement' refers to:", a: 1, o: ["Only wild animal groups", "Groupings of population into occupancy units", "The ocean floor", "Deep mountain caves"], ex_en: "Settlements are where people build houses and live.", ex_am: "ሰትልመንት (Settlement) ማለት የሰዎች ስብስብ እና የመኖሪያ ቤቶች ድምር ነው።" },
+            { q: "What is 'Relief' in geography?", a: 1, o: ["Emotional comfort", "Vertical and horizontal dimensions of land surface", "Rainfall patterns", "Population density"], ex_en: "Relief describes the shape/altitude of the land.", ex_am: "ሪሊፍ (Relief) የመሬትን ወጣ ገባነት ወይም ከፍታና ዝቅታን ይገልጻል።" },
+            { q: "Human population growth puts a 'great demand' on:", a: 1, o: ["Outer space", "Natural resources", "Solar flares", "Tectonic movement"], ex_en: "More people need more food, water, and minerals.", ex_am: "የህዝብ ቁጥር መጨመር በተፈጥሮ ሀብት ላይ ከፍተኛ ፍላጎት እንዲኖር ያደርጋል።" },
+            { q: "Forests are being destroyed at an 'alarming rate' to support:", a: 1, o: ["Wildlife", "Growing populations", "Glaciers", "The atmosphere"], ex_en: "Expanding settlements require cleared land.", ex_am: "እየጨመረ የመጣውን ህዝብ ለመደገፍ ደኖች በከፍተኛ ፍጥነት እየጠፉ ነው።" },
+            { q: "The production of waste is a serious problem for:", a: 1, o: ["The moon", "The environment on Earth", "Space travel", "Volcanic activity"], ex_en: "Waste causes pollution in air, water, and soil.", ex_am: "ቆሻሻ ማምረት ለምድር አካባቢ ትልቅ ችግር ነው።" },
+            { q: "Environment includes the wider world of:", a: 1, o: ["Stars and planets", "Land, sea, and atmosphere", "Robots and AI", "Digital networks"], ex_en: "It encompasses all physical surroundings.", ex_am: "አካባቢ መሬትን፣ ባህርን እና ከባቢ አየርን ያካትታል።" },
+            { q: "Optimum population means the:", a: 1, o: ["Smallest possible size", "Best and most desirable size", "Largest possible size", "Size after a war"], ex_en: "It's the goal for economic efficiency.", ex_am: "ኦፕቲመም ፖፕሌሽን ማለት ለአንድ ሀገር በጣም ተመራጭ የሆነው የህዝብ ብዛት ነው።" },
+            { q: "Overpopulation occurs when numbers exceed:", a: 1, o: ["The total land area", "The carrying capacity", "The number of houses", "The total birth rate"], ex_en: "Carrying capacity is the environmental limit.", ex_am: "የህዝብ ቁጥር ከአካባቢ የመሸከም አቅም በላይ ሲሆን ኦቨር ፖፕሌሽን ይባላል።" },
+            { q: "What is a result of 'underpopulation' regarding resources?", a: 1, o: ["Resources are over-exhausted", "Resources cannot be exploited efficiently", "Resources don't exist", "Resources are all used up"], ex_en: "Lack of labor leaves resources idle.", ex_am: "የህዝብ ቁጥር ማነስ ሀብትን በአግባቡ እንዳንጠቀም እንቅፋት ይሆናል።" },
+            { q: "Ethiopia faces challenges such as species extinction due to:", a: 1, o: ["Low population", "Rapid population growth", "Over-conservation", "Lack of agriculture"], ex_en: "Human encroachment destroys animal habitats.", ex_am: "በኢትዮጵያ ፈጣን የህዝብ ቁጥር መጨመር ለዱር እንስሳት መጥፋት ምክንያት ሆኗል።" },
+            { q: "Which interaction is an adaptation?", a: 2, o: ["Terracing a hill", "Irrigating a field", "Building houses with local materials based on climate", "Building a nuclear plant"], ex_en: "Adaptation means adjusting to existing conditions.", ex_am: "እንደ አየሩ ሁኔታ ከአካባቢ በሚገኝ ቁሳቁስ ቤት መገንባት መላመድ (Adaptation) ነው።" },
+            { q: "The 'hydrosphere' refers to:", a: 2, o: ["Air", "Life", "Water", "Rock"], ex_en: "Hydro is the scientific prefix for water.", ex_am: "ሃይድሮስፌር ከውሃ ጋር የተያያዘ ነው።" },
+            { q: "Atmosphere refers to:", a: 2, o: ["Solid Earth", "Oceans", "Air composition", "Plants"], ex_en: "The atmosphere is the gaseous envelope around Earth.", ex_am: "ከባቢ አየር (Atmosphere) ስለ አየር ስብጥር የሚያጠና ነው።" },
+            { q: "Geographers use which modern technology to analyze info?", a: 1, o: ["Only paper maps", "GPS and GIS", "Telescopes only", "Mechanical compasses only"], ex_en: "GIS and GPS are essential modern tools.", ex_am: "ጂኦግራፈሮች መረጃን ለመተንተን ጂፒኤስ (GPS) እና ጂአይኤስ (GIS) ይጠቀማሉ።" },
+
+            // UNIT SEVEN
+            { q: "The most significant natural resource challenge in Ethiopia is:", a: 1, o: ["Lack of water", "Soil erosion", "Lack of sunlight", "Excessive forest cover"], ex_en: "Soil erosion depletes the country's farming potential.", ex_am: "በኢትዮጵያ ዋነኛው የተፈጥሮ ሀብት ፈተና የአፈር መሸርሸር ነው።" },
+            { q: "What is the primary agent of soil erosion in Ethiopia?", a: 1, o: ["Wind", "Running water", "Glaciers", "Volcanism"], ex_en: "Water is the most powerful erosive force in Ethiopia.", ex_am: "በኢትዮጵያ ለአፈር መሸርሸር ዋናው መንስኤ ጎርፍ ወይም የሚፈስ ውሃ ነው።" },
+            { q: "Which factor accelerates soil erosion in Ethiopia?", a: 1, o: ["Reforestation", "Population pressure", "Terracing", "Afforestation"], ex_en: "More people leads to more deforestation and erosion.", ex_am: "የህዝብ ጫና የአፈር መሸርሸርን ያፋጥናል።" },
+            { q: "What was the historical forest cover of Ethiopia?", a: 1, o: ["100%", "40%", "10%", "5%"], ex_en: "Historically, 40% of the country was forested.", ex_am: "በታሪክ የኢትዮጵያ የደን ሽፋን 40 በመቶ ነበር።" },
+            { q: "Before recent initiatives, Ethiopia's forest cover had dropped to:", a: 0, o: ["Less than 3%", "20%", "50%", "15%"], ex_en: "It fell to critical levels before conservation started.", ex_am: "ከቅርብ ጊዜ ጥረቶች በፊት የኢትዮጵያ የደን ሽፋን ከ3 በመቶ በታች ወርዶ ነበር።" },
+            { q: "The Ethiopian government initiative to increase forest cover is called:", a: 1, o: ["The Blue Legacy", "The Green Legacy", "The Red Legacy", "The Earth Legacy"], ex_en: "The Green Legacy is the national planting campaign.", ex_am: "የደን ሽፋንን ለመጨመር የተጀመረው ንቅናቄ የአረንጓዴ አሻራ (Green Legacy) ይባላል።" },
+            { q: "According to the 2018 report, the Green Legacy raised forest cover to:", a: 1, o: ["10%", "15.7%", "5%", "30%"], ex_en: "Extensive planting increased the official percentage.", ex_am: "እ.ኤ.አ በ2018 ሪፖርት መሰረት የደን ሽፋኑ ወደ 15.7 በመቶ አድጓል።" },
+            { q: "What is 'afforestation'?", a: 1, o: ["Cutting down trees", "Planting trees in areas not previously forested", "Building dams", "Plowing fields"], ex_en: "Afforestation is creating new forests.", ex_am: "አፎሬስቴሽን (Afforestation) ደን ባልነበረበት ቦታ ዛፍ መትከል ነው።" },
+            { q: "Reforestation refers to:", a: 1, o: ["Removing all vegetation", "Planting trees to replace destroyed forests", "Farming in the city", "Mining in the forest"], ex_en: "Reforestation means restoring lost forests.", ex_am: "ሪፎሬስቴሽን (Reforestation) የጠፋን ደን መልሶ መተካት ነው።" },
+            { q: "Building level surfaces at right angles to a slope is called:", a: 1, o: ["Contour plowing", "Terracing", "Strip cultivation", "Fallowing"], ex_en: "Terracing breaks the flow of water on slopes.", ex_am: "በተዳፋት ቦታዎች ላይ እርከን መስራት ቴሬሲንግ (Terracing) ይባላል።" },
+            { q: "What is the primary goal of terracing?", a: 1, o: ["Increasing wind speed", "Reducing soil erosion and retaining water", "Increasing livestock grazing", "Clearing land for buildings"], ex_en: "It stops water from washing away the soil.", ex_am: "የእርከን ዋና ዓላማ የአፈር መሸርሸርን መቀነስ ነው።" },
+            { q: "Which of the following is an example of a 'bad cultivation practice'?", a: 1, o: ["Terracing", "Overgrazing", "Strip cultivation", "Reforestation"], ex_en: "Overgrazing leaves soil exposed to erosion.", ex_am: "ከመጠን በላይ ከብቶችን ማሰማራት (Overgrazing) መጥፎ የግብርና ልምድ ነው።" },
+            { q: "Which strategy involves planting crops in alternating strips?", a: 1, o: ["Monoculture", "Strip cultivation", "Deforestation", "Desertification"], ex_en: "Strip cultivation protects soil from wind and water.", ex_am: "ሰብሎችን በየተራ በመስመር መዝራት ስትሪፕ ካልቲቬሽን ይባላል።" },
+            { q: "The 'Green Legacy' movement primarily aims at:", a: 1, o: ["Building dams", "Climate resilience and a green economy", "Urban sprawl", "Exporting timber"], ex_en: "It's about fighting climate change.", ex_am: "የአረንጓዴ አሻራ ዓላማ የአየር ንብረት ለውጥን መቋቋም ነው።" },
+            { q: "What is 'intercropping'?", a: 1, o: ["Planting only one crop", "Planting different crops in alternating strips", "Leaving land unplanted", "Cutting trees for wood"], ex_en: "Intercropping adds variety and soil protection.", ex_am: "ኢንተር ክሮፒንግ (Intercropping) የተለያዩ ሰብሎችን ጎን ለጎን መዝራት ነው።" },
+            { q: "Soil conservation campaigns in Ethiopia include:", a: 0, o: ["Tree planting and gully plugging", "Increasing urban pollution", "Removing all grass from slopes", "Encouraging overgrazing"], ex_en: "Plugging gullies stops severe erosion channels.", ex_am: "ዛፍ መትከል እና ጎርፍ የፈጠራቸውን ቦዮች መደፈን የአፈር ጥበቃ ስራዎች ናቸው።" },
+            { q: "Which natural factors accelerate erosion in Ethiopia?", a: 1, o: ["Reforestation and terracing", "Steep slopes and heavy rainfall", "Flat plains and light wind", "Cold temperatures and ice"], ex_en: "Gravity and water power drive erosion on slopes.", ex_am: "ገደላማ ቦታዎች እና ከባድ ዝናብ የአፈር መሸርሸርን ያፋጥናሉ።" },
+            { q: "The 'Environmental Policy of Ethiopia' focuses on:", a: 1, o: ["Maximum resource exploitation", "Sustainable resource conservation and management", "Ending all agriculture", "Increasing air pollution"], ex_en: "The policy aims for sustainable use.", ex_am: "የኢትዮጵያ የአካባቢ ፖሊሲ ትኩረቱ ዘላቂ የሀብት ጥበቃ ላይ ነው።" },
+            { q: "Wildlife extinction in Ethiopia is largely linked to:", a: 1, o: ["Too much rain", "Habitat destruction and deforestation", "Over-conservation", "Lack of humans"], ex_en: "Animals lose their homes when forests are cut.", ex_am: "የዱር እንስሳት መጥፋት ከመኖሪያ መጥፋት እና ደን መጨፍጨፍ ጋር የተያያዘ ነው።" },
+            { q: "What is 'contour plowing'?", a: 1, o: ["Plowing straight up a hill", "Plowing along the natural curves of the land", "Burning the soil", "Flooding the soil"], ex_en: "Plowing along the contour prevents downward water flow.", ex_am: "የመሬቱን ተፈጥሯዊ ቅርጽ ተከትሎ ማረስ ኮንቱር ፕላዊንግ ይባላል።" },
+            { q: "Plugging 'gullies' helps to:", a: 1, o: ["Increase water flow speed", "Stop soil from being washed away", "Drain lakes", "Create new rivers"], ex_en: "Gullies are deep channels that take soil away.", ex_am: "የጎርፍ ቦዮችን መደፈን አፈር እንዳይጠረግ ይረዳል።" },
+            { q: "Ethiopia is often called the 'Water Tower of East Africa' because:", a: 1, o: ["It has many dams", "It has many rivers and lakes originating in its highlands", "It rains every day", "It imports water from Sudan"], ex_en: "Major rivers flow from Ethiopia to neighbors.", ex_am: "ብዙ ወንዞች ከኢትዮጵያ ደጋማ ቦታዎች ስለሚነሱ 'የምስራቅ አፍሪካ የውሃ ማማ' ትባላለች።" },
+            { q: "The major problem for Ethiopia's soils is erosion caused by:", a: 1, o: ["Wind only", "Running water", "Earthquake", "Sandstorms"], ex_en: "Water erosion is the primary threat to agriculture.", ex_am: "የኢትዮጵያ አፈር ዋናው ችግር በሚፈስ ውሃ የሚመጣ መሸርሸር ነው።" },
+            { q: "Check dams are built to:", a: 1, o: ["Store millions of gallons of water", "Reduce the speed of water and check erosion", "Generate electricity for the whole country", "Block fish migration"], ex_en: "Check dams are small barriers for erosion control.", ex_am: "ቼክ ዳምስ (Check dams) የሚገነቡት የጎርፍን ፍጥነት ለመቀነስ ነው።" },
+            { q: "What has caused heavy deforestation in the Ethiopian highlands?", a: 1, o: ["Lack of people", "Long-term human occupation and sedentary agriculture", "Excessive snowfall", "Industrial waste only"], ex_en: "Human history in the highlands has led to forest loss.", ex_am: "በኢትዮጵያ ደጋማ ቦታዎች የደን መጥፋት ምክንያት የሰው ልጅ ለረጅም ጊዜ እዚያ መኖሩ ነው።" },
+            { q: "The Green Legacy movement helps building:", a: 1, o: ["Desert areas", "Climate resilience", "More highways", "Concrete walls"], ex_en: "More trees make the environment stronger against climate change.", ex_am: "የአረንጓዴ አሻራ የአየር ንብረት ለውጥን የሚቋቋም አካባቢ ለመፍጠር ይረዳል።" },
+            { q: "What is the current estimated forest coverage in Ethiopia (post-2018)?", a: 2, o: ["3%", "40%", "15.7%", "80%"], ex_en: "Latest records show a significant increase from 3%.", ex_am: "ከ2018 በኋላ ያለው የደን ሽፋን 15.7 በመቶ ይገመታል።" },
+            { q: "Which of the following helps to mitigate environmental problems?", a: 1, o: ["Rapid urbanization", "Awareness through school syllabi", "Overgrazing", "Agricultural expansion"], ex_en: "Education is key to environmental protection.", ex_am: "በትምህርት ግንዛቤ መፍጠር የአካባቢ ችግሮችን ለመቀነስ ይረዳል።" },
+            { q: "Soil erosion is both:", a: 1, o: ["Good and bad", "Human-made and natural", "Invisible and silent", "Static and unchanging"], ex_en: "Nature erodes soil, but humans accelerate it.", ex_am: "የአፈር መሸርሸር ተፈጥሯዊም በሰው ሰራሽም ሊሆን ይችላል።" },
+            { q: "Reforestation is different from afforestation because it:", a: 1, o: ["Uses only grass", "Replaces trees in previously forested areas", "Is done only in cities", "Involves cutting trees"], ex_en: "Reforestation is 'putting back' what was there.", ex_am: "ሪፎሬስቴሽን ደን በነበረበት ቦታ ላይ መልሶ መተካት ነው።" },
+            { q: "Sustainable development is a trend that meets needs without:", a: 1, o: ["Spending money", "Compromising future generations", "Planting trees", "Using water"], ex_en: "The definition focuses on inter-generational equity.", ex_am: "ዘላቂ ልማት የወደፊቱን ትውልድ ሳይጎዳ የአሁኑን ፍላጎት ማሟላት ነው።" },
+            { q: "Green Legacy is an example of:", a: 1, o: ["A failure in policy", "A government strategy to address environmental issues", "A way to increase pollution", "A mining program"], ex_en: "It's a proactive state-led solution.", ex_am: "የአረንጓዴ አሻራ የአካባቢ ችግሮችን ለመፍታት የተነደፈ ስትራቴጂ ነው።" },
+            { q: "Strip cultivation is used to:", a: 0, o: ["Retain water and soil", "Dry out the land", "Increase the speed of wind", "Grow only one crop"], ex_en: "Strips block water from flowing fast.", ex_am: "ስትሪፕ ካልቲቬሽን ውሃን እና አፈርን ለመያዝ ይጠቅማል።" },
+            { q: "Which of these is NOT a conservation method?", a: 2, o: ["Terracing", "Reforestation", "Over-cropping", "Contour plowing"], ex_en: "Over-cropping exhausts the soil.", ex_am: "ከመጠን በላይ ማምረት (Over-cropping) የአፈር ጥበቃ ዘዴ አይደለም።" },
+            { q: "Ethiopia's environment is gifted with:", a: 1, o: ["No resources", "Abundant natural resources like fertile soil and water", "Only sand", "Pure ice"], ex_en: "Ethiopia has rich agricultural and water potential.", ex_am: "ኢትዮጵያ ለም አፈር እና ውሃን ጨምሮ በብዙ የተፈጥሮ ሀብት የታደለች ናት።" },
+            { q: "The major problem of Ethiopia's soils is NOT:", a: 1, o: ["Erosion", "Pollution (as the primary issue)", "Running water damage", "Nutrient loss"], ex_en: "While pollution exists, erosion is the #1 problem.", ex_am: "በኢትዮጵያ የአፈር ዋነኛው ችግር መበከል ሳይሆን መሸርሸር ነው።" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let studentAnswers = new Array(questions.length).fill(null);
+        let studentName = "";
+        let studentId = "";
+
+        function startQuiz() {
+            studentName = document.getElementById('student-name').value;
+            studentId = document.getElementById('student-id').value;
+
+            if (!studentName || !studentId) {
+                alert("Please enter both Name and ID to proceed.");
+                return;
+            }
+
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('progress-text').innerText = `Question ${currentQuestionIndex + 1}/${questions.length}`;
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('current-score').innerText = score;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.o.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all font-medium flex items-center gap-3";
+                btn.innerHTML = `<span class="flex-none w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-sm font-bold text-gray-500">${String.fromCharCode(65 + index)}</span> ${option}`;
+                btn.onclick = () => selectOption(index, btn);
+                
+                // If already answered
+                if (studentAnswers[currentQuestionIndex] !== null) {
+                    btn.disabled = true;
+                    if (index === q.a) btn.classList.add('correct-bg');
+                    if (index === studentAnswers[currentQuestionIndex] && index !== q.a) btn.classList.add('wrong-bg');
+                }
+                
+                optionsContainer.appendChild(btn);
+            });
+
+            const feedback = document.getElementById('feedback-box');
+            if (studentAnswers[currentQuestionIndex] !== null) {
+                showFeedback(studentAnswers[currentQuestionIndex] === q.a);
+            } else {
+                feedback.classList.add('hidden');
+            }
+
+            // Navigation Visibility
+            document.getElementById('back-btn').disabled = currentQuestionIndex === 0;
+            if (currentQuestionIndex === questions.length - 1) {
+                document.getElementById('next-btn').classList.add('hidden');
+                document.getElementById('submit-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('next-btn').classList.remove('hidden');
+                document.getElementById('submit-btn').classList.add('hidden');
+            }
+        }
+
+        function selectOption(index, element) {
+            const q = questions[currentQuestionIndex];
+            studentAnswers[currentQuestionIndex] = index;
+            
+            if (index === q.a) score++;
+            
+            // Disable all buttons in this question
+            const buttons = document.querySelectorAll('#options-container button');
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.a) btn.classList.add('correct-bg');
+                if (i === index && i !== q.a) btn.classList.add('wrong-bg');
+            });
+
+            showFeedback(index === q.a);
+            document.getElementById('current-score').innerText = score;
+        }
+
+        function showFeedback(isCorrect) {
+            const q = questions[currentQuestionIndex];
+            const box = document.getElementById('feedback-box');
+            box.classList.remove('hidden', 'bg-green-50', 'border-green-500', 'bg-red-50', 'border-red-500');
+            
+            if (isCorrect) {
+                box.classList.add('bg-green-50', 'border-green-500');
+                document.getElementById('explanation-en').innerText = "Correct! " + q.ex_en;
+            } else {
+                box.classList.add('bg-red-50', 'border-red-500');
+                document.getElementById('explanation-en').innerText = "Incorrect. " + q.ex_en;
+            }
+            document.getElementById('explanation-am').innerText = q.ex_am;
+        }
+
+        function goNext() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        }
+
+        function goBack() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = `${score}/${questions.length}`;
+            document.getElementById('res-name').innerText = studentName;
+            document.getElementById('res-id').innerText = studentId;
+            document.getElementById('res-grade').innerText = ((score / questions.length) * 100).toFixed(1);
+        }
+
+        function emailResults() {
+            const pct = ((score / questions.length) * 100).toFixed(1);
+            const subject = encodeURIComponent(`Geography Quiz Results: ${studentName} (${studentId})`);
+            const body = encodeURIComponent(
+                `Student Name: ${studentName}\n` +
+                `Student ID: ${studentId}\n` +
+                `Score: ${score} out of ${questions.length}\n` +
+                `Percentage: ${pct}%\n\n` +
+                `Congratulations on finishing the Units 6 & 7 Assessment.`
+            );
+            window.location.href = `mailto:mesayferedegn2@gmail.com?subject=${subject}&body=${body}`;
+        }
+    </script>
+</body>
+</html>
